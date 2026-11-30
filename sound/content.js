@@ -45,7 +45,7 @@
   const DEFAULTS = {
     enabled: true,      // 总开关
     volume: 1,          // 目标音量 0~1
-    autoPlay: false,    // 顺带把"没在播的"也帮着播起来
+    autoPlay: false,    // 合并版固定关闭：会让多个视频一起响，见 normalize()
     skipPreview: true,  // 不碰页面里的预览小视频（搜索结果卡片、插入的直播窗口）
     exclude: ''         // 不生效的网站，逗号 / 换行分隔
   };
@@ -81,7 +81,13 @@
     return {
       enabled: !!s.enabled,
       volume: clampVol(s.volume),
-      autoPlay: !!s.autoPlay,
+      /* 合并版固定关闭，不再读 storage 里的旧值。
+       * 原因有两条：
+       *   ① 合并后的弹窗没有这个开关，用户关不掉它
+       *   ② 它会和站点自己的"一次只播一个"逻辑打架 —— 千川里把鼠标移到第二个视频，
+       *      站点暂停第一个，我们下一轮又把它 play 回去，结果两个一起响
+       * 需要这个能力的话，得先在弹窗里补一个开关，再放开这里。 */
+      autoPlay: false,
       skipPreview: !!s.skipPreview,
       exclude: String(s.exclude == null ? '' : s.exclude)
     };
