@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.3.0",
   "notes": "整合自动播放声音（开关+音量+快捷键 Alt+Shift+A）；修复直播卡片被误开声音；修复页面出现两个下载按钮；按钮图标文字居中",
   "zipball": "https://codeload.github.com/jianbingdev/video-image-downloader/zip/refs/heads/dev",
   "page": "https://github.com/jianbingdev/video-image-downloader/compare/v1.0.9...dev"
