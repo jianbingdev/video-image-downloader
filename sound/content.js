@@ -298,6 +298,32 @@
     } catch (_) { return false; }
   }
 
+  /**
+   * 用户是否已经在这页交互过。
+   *
+   * 浏览器规定：用户没交互之前，把静音视频改成有声属于"不合法的自动播放"，
+   * 它不会只把声音掐掉，而是**直接把视频暂停**。千川的素材预览就是这样：
+   * 鼠标移上去刚要播，被我们改成有声，立刻停住，还得再点一下才继续。
+   * 所以没交互过就先不动 muted，等用户点过页面再说。
+   */
+  function canUnmute() {
+    try {
+      const ua = navigator.userActivation;
+      if (ua && typeof ua.hasBeenActive === 'boolean') return ua.hasBeenActive;
+    } catch (_) {}
+    return true;   // 拿不到这个 API 就按老行为走，不倒退成"永远不出声"
+  }
+
+  /** 预览浮层：站点自己弹的悬停小窗，不是用户要看的主播放器 */
+  function inPreviewLayer(m) {
+    try {
+      return !!(m.closest && m.closest(
+        '[class*="media-preview"],[class*="mediaPreview"],[class*="MediaPreview"],' +
+        '[class*="preview-video"],[class*="video-preview"]'
+      ));
+    } catch (_) { return false; }
+  }
+
   /** 直播预览：抖音首页的直播位用 #AUTOPLAY_LIVE_CARD / *.liveCardPlayer 包着 */
   function inLiveCard(m) {
     try {
@@ -321,6 +347,7 @@
   /** 不带缓存的完整判定 */
   function computeDecoration(m) {
     if (inLiveCard(m)) return true;                                 // 直播预览，明确不是主角
+    if (inPreviewLayer(m)) return true;                             // ⑤ 悬停预览浮层
     if (inNavLink(m)) return true;                                  // ① 语义判据，不依赖布局
     if (!geoFresh()) refreshGeo();
     if (!geoOk) return false;                                       // 几何不可信 → 尺寸类判据全部作废
@@ -360,6 +387,8 @@
 
     // ① 取消静音 —— 这就是用户点音量键做的事
     if (m.muted) {
+      // 没交互过就取消静音，浏览器会把视频直接暂停（不是静音，是暂停）
+      if (!canUnmute()) return;
       s.appliedAt = Date.now();
       m.muted = false;
     }
