@@ -480,16 +480,65 @@ if (checkBtn) {
 /* 和下载器自己的设置分开存：声音用 sync（跨设备带音量习惯），
  * 下载按钮位置用 local（拖动时高频写入）。两套 key 不重叠。 */
 
-const SOUND_DEFAULTS = { enabled: true, volume: 80 };
+const SOUND_DEFAULTS = { enabled: true, volume: 80, exclude: '' };
 const soundEnabledEl = document.getElementById('soundEnabled');
 const soundVolumeEl = document.getElementById('soundVolume');
 const soundVolumeValEl = document.getElementById('soundVolumeVal');
+const soundHostEl = document.getElementById('soundHost');
+const soundSiteBtn = document.getElementById('soundSiteBtn');
+
+let soundHost = '';
+let soundState = Object.assign({}, SOUND_DEFAULTS);
+
+function splitList(s) {
+  const out = [];
+  String(s || '').split(/[,，;；\n\r\t]+/).forEach((x) => {
+    const v = x.trim();
+    if (v && out.indexOf(v) === -1) out.push(v);
+  });
+  return out;
+}
+
+function joinList(arr) { return arr.join(', '); }
+
+/** 域名匹配：example.com 同时覆盖 www.example.com 这类子域 */
+function isExcluded(host, list) {
+  const h = String(host || '').toLowerCase();
+  for (let i = 0; i < list.length; i++) {
+    const k = String(list[i] || '').toLowerCase();
+    if (h === k) return true;
+    if (h.length > k.length && h.slice(-(k.length + 1)) === '.' + k) return true;
+  }
+  return false;
+}
 
 function paintSound(v) {
-  if (soundEnabledEl) soundEnabledEl.checked = v.enabled !== false;
-  const vol = Math.min(100, Math.max(10, Math.round(Number(v.volume) || 80)));
+  soundState = Object.assign({}, SOUND_DEFAULTS, v || {});
+  if (soundEnabledEl) soundEnabledEl.checked = soundState.enabled !== false;
+  const vol = Math.min(100, Math.max(10, Math.round(Number(soundState.volume) || 80)));
   if (soundVolumeEl) soundVolumeEl.value = String(vol);
   if (soundVolumeValEl) soundVolumeValEl.textContent = vol + '%';
+
+  if (soundHostEl) soundHostEl.textContent = soundHost || '（读不到当前网站）';
+  if (soundSiteBtn) {
+    const ex = isExcluded(soundHost, splitList(soundState.exclude));
+    soundSiteBtn.classList.toggle('on', ex);
+    soundSiteBtn.textContent = ex ? '恢复在此网站生效' : '在此网站不生效';
+    soundSiteBtn.disabled = !soundHost;
+  }
+}
+
+/** 读当前标签页的域名（需要 activeTab，点开弹窗时临时授权） */
+function readHost() {
+  try {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const t = tabs && tabs[0];
+      let h = '';
+      try { h = t && t.url ? new URL(t.url).hostname : ''; } catch (_) { h = ''; }
+      soundHost = h;
+      loadSound();
+    });
+  } catch (_) { loadSound(); }
 }
 
 function loadSound() {
@@ -511,4 +560,18 @@ if (soundVolumeEl) {
   });
   soundVolumeEl.addEventListener('change', () => saveSound({ volume: Number(soundVolumeEl.value) }));
 }
-loadSound();
+
+if (soundSiteBtn) {
+  soundSiteBtn.addEventListener('click', () => {
+    if (!soundHost) return;
+    const list = splitList(soundState.exclude);
+    const i = list.findIndex((k) => isExcluded(soundHost, [k]));
+    if (i >= 0) list.splice(i, 1);
+    else list.push(soundHost);
+    const next = joinList(list);
+    saveSound({ exclude: next });
+    paintSound(Object.assign({}, soundState, { exclude: next }));
+  });
+}
+
+readHost();

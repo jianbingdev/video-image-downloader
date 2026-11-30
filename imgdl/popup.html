@@ -386,6 +386,39 @@
   .snd-switch input:checked + .track .knob {
     transform: translateX(16px);
   }
+
+  .sound-site {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #e5e7eb;
+  }
+  .site-host {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    color: #9ca3af;
+  }
+  .site-btn {
+    flex: none;
+    padding: 4px 9px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    font-size: 11.5px;
+    color: #6b7280;
+    cursor: pointer;
+    transition: border-color .12s ease, color .12s ease, background .12s ease;
+  }
+  .site-btn:hover { border-color: #93c5fd; color: #1d4ed8; }
+  .site-btn.on { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+  .site-btn:disabled { opacity: .5; cursor: default; }
 </style>
 </head>
 <body>
@@ -427,6 +460,10 @@
       <span>音量</span>
       <input type="range" id="soundVolume" min="10" max="100" step="5">
       <b id="soundVolumeVal">80%</b>
+    </div>
+    <div class="sound-site">
+      <span class="site-host" id="soundHost">…</span>
+      <button class="site-btn" id="soundSiteBtn" type="button">在此网站不生效</button>
     </div>
   </div>
 
