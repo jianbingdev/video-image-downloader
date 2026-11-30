@@ -475,3 +475,40 @@ if (checkBtn) {
   refreshUpdate().catch(() => {});
   scanPage().catch(() => setStatus('在扩展里打开才能读取当前页面', 'warn'));
 })();
+
+/* ==================== 自动播放声音 ==================== */
+/* 和下载器自己的设置分开存：声音用 sync（跨设备带音量习惯），
+ * 下载按钮位置用 local（拖动时高频写入）。两套 key 不重叠。 */
+
+const SOUND_DEFAULTS = { enabled: true, volume: 80 };
+const soundEnabledEl = document.getElementById('soundEnabled');
+const soundVolumeEl = document.getElementById('soundVolume');
+const soundVolumeValEl = document.getElementById('soundVolumeVal');
+
+function paintSound(v) {
+  if (soundEnabledEl) soundEnabledEl.checked = v.enabled !== false;
+  const vol = Math.min(100, Math.max(10, Math.round(Number(v.volume) || 80)));
+  if (soundVolumeEl) soundVolumeEl.value = String(vol);
+  if (soundVolumeValEl) soundVolumeValEl.textContent = vol + '%';
+}
+
+function loadSound() {
+  try {
+    chrome.storage.sync.get(SOUND_DEFAULTS, (v) => paintSound(v));
+  } catch (_) { paintSound(SOUND_DEFAULTS); }
+}
+
+function saveSound(patch) {
+  try { chrome.storage.sync.set(patch); } catch (_) {}
+}
+
+if (soundEnabledEl) {
+  soundEnabledEl.addEventListener('change', () => saveSound({ enabled: !!soundEnabledEl.checked }));
+}
+if (soundVolumeEl) {
+  soundVolumeEl.addEventListener('input', () => {
+    if (soundVolumeValEl) soundVolumeValEl.textContent = soundVolumeEl.value + '%';
+  });
+  soundVolumeEl.addEventListener('change', () => saveSound({ volume: Number(soundVolumeEl.value) }));
+}
+loadSound();

@@ -13,4 +13,4 @@
  *
  * 注意：importScripts 必须顶层同步调用，不能放进回调或 await 后面。
  */
-importScripts('background.js', 'imgdl/background.js', 'updater/background.js');
+importScripts('background.js', 'imgdl/background.js', 'updater/background.js', 'sound/background.js');
