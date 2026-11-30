@@ -1,6 +1,6 @@
 {
   "version": "1.3.2",
   "notes": "修复：悬停预览的视频被强制取消静音导致暂停（未交互时不再动 muted）",
-  "zipball": "https://codeload.github.com/jianbingdev/video-image-downloader/zip/refs/heads/dev",
-  "page": "https://github.com/jianbingdev/video-image-downloader/compare/v1.0.9...dev"
+  "zipball": "https://codeload.github.com/jianbingdev/video-image-downloader/zip/refs/tags/v1.3.2",
+  "page": "https://github.com/jianbingdev/video-image-downloader/releases/tag/v1.3.2"
 }
