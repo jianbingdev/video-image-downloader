@@ -76,6 +76,19 @@
     return Math.min(1, Math.max(MIN_VOL, v));
   }
 
+  /**
+   * 千川 / 巨量后台：这类页面的视频是"鼠标滑上去才播"的素材预览，
+   * 用户就是想在滑上去的时候听到声音，所以这里不套用 skipPreview 那套
+   * "预览一律不碰"的规则 —— 原版扩展能出声，恰恰是因为它没认出预览。
+   * 满屏一起响的问题由 fixes/one-video-only.js 负责（同时只播一个）。
+   */
+  function isQianchuanPage() {
+    try {
+      const h = String(location.hostname || '').toLowerCase();
+      return /(^|\.)(jinritemai|oceanengine)\.com$/.test(h);
+    } catch (_) { return false; }
+  }
+
   function normalize(raw) {
     const s = Object.assign({}, DEFAULTS, raw || {});
     return {
@@ -88,7 +101,7 @@
        *      站点暂停第一个，我们下一轮又把它 play 回去，结果两个一起响
        * 需要这个能力的话，得先在弹窗里补一个开关，再放开这里。 */
       autoPlay: false,
-      skipPreview: !!s.skipPreview,
+      skipPreview: isQianchuanPage() ? false : !!s.skipPreview,
       exclude: String(s.exclude == null ? '' : s.exclude)
     };
   }

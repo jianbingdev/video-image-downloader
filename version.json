@@ -1,6 +1,6 @@
 {
-  "version": "1.3.5",
-  "notes": "千川页面改为「同时只播一个视频」，并在该页面停用自动播放声音",
+  "version": "1.3.6",
+  "notes": "千川页面恢复 hover 出声（不再跳过预览），仍由互斥规则保证同时只播一个",
   "zipball": "https://codeload.github.com/jianbingdev/video-image-downloader/zip/refs/heads/dev",
   "page": "https://github.com/jianbingdev/video-image-downloader/compare/v1.0.9...dev"
 }
